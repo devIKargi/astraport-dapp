@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AstraPort Premium Logo Animation</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { 
+            background: transparent; 
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+        }
+        #logoCanvas {
+            max-width: 100%;
+            height: auto;
+        }
+    </style>
+</head>
+<body>
+    <canvas id="logoCanvas" width="400" height="150"></canvas>
+    
+    <script>
+        const canvas = document.getElementById('logoCanvas');
+        const ctx = canvas.getContext('2d');
+        
+        // Brand colors
+        const NAVY = '#0F2747';
+        const TEAL = '#12C6B2';
+        const TEAL_LIGHT = '#4cd9cc';
+        const TEAL_GLOW = 'rgba(18, 198, 178, 0.3)';
+        
+        // Animation state
+        let progress = 0;
+        let particles = [];
+        let starGlow = 0;
+        let floatOffset = 0;
+        let breathPhase = 0;
+        let animationStarted = false;
+        let mainSequenceComplete = false;
+        let mainSequenceDuration = 4000; // 4 seconds for main sequence
+        let startTime = 0;
+        
+        // Particle class for dust effects
+        class Particle {
+            constructor() {
+                this.reset();
+            }
+            
+            reset() {
+                this.x = Math.random() * 350 + 25;
+                this.y = Math.random() * 130 + 10;
+                this.size = Math.random() * 1.5 + 0.5;
+                this.speedY = Math.random() * 0.2 - 0.1;
+                this.speedX = Math.random() * 0.15 - 0.075;
+                this.opacity = Math.random() * 0.4 + 0.1;
+            }
+            
+            update() {
+                this.x += this.speedX;
+                this.y += this.speedY;
+                if (this.x < 0 || this.x > 400 || this.y < 0 || this.y > 150) {
+                    this.reset();
+                }
+            }
+            
+            draw() {
+                ctx.beginPath();
+                ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+                ctx.fillStyle = `rgba(18, 198, 178, ${this.opacity})`;
+                ctx.fill();
+            }
+        }
+        
+        // Initialize particles
+        for (let i = 0; i < 40; i++) {
+            particles.push(new Particle());
+        }
+        
+        // Cubic bezier easing function - cinematic ease-out
+        function easeOutCubic(t) {
+            return 1 - Math.pow(1 - t, 3);
+        }
+        
+        function easeInOutCubic(t) {
+            return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+        }
+        
+        function drawLogo(timestamp) {
+            if (!startTime) startTime = timestamp;
+            const elapsed = timestamp - startTime;
+            const mainProgress = Math.min(elapsed / mainSequenceDuration, 1);
+            
+            // Idle loop after main sequence
+            if (mainProgress >= 1 && !mainSequenceComplete) {
+                mainSequenceComplete = true;
+            }
+            
+            // Clear canvas with transparent background
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            
+            // Draw floating particles always
+            particles.forEach(p => {
+                p.update();
+                p.draw();
+            });
+            
+            const baseScale = 0.95 + 0.05 * (mainProgress < 1 ? easeOutCubic(mainProgress) : 1);
+            const offsetY = mainSequenceComplete ? Math.sin(elapsed * 0.001) * 3 : 0;
+            ctx.save();
+            ctx.translate(canvas.width / 2, canvas.height / 2 + offsetY);
+            ctx.scale(baseScale, baseScale);
+            
+            // Fade in opacity
+            const opacity = mainProgress < 0.3 ? easeOutCubic(mainProgress / 0.3) : 1;
+            ctx.globalAlpha = opacity;
+            
+            // Draw the "A" - appears first with upward motion
+            const aProgress = Math.min(Math.max((mainProgress - 0.05) / 0.2, 0), 1);
+            if (aProgress > 0) {
+                const aEase = easeOutCubic(aProgress);
+                ctx.save();
+                ctx.translate(-65, -20 * (1 - aEase));
+                ctx.globalAlpha = opacity * aEase;
+                
+                ctx.fillStyle = NAVY;
+                ctx.beginPath();
+                ctx.moveTo(-90, 50);
+                ctx.lineTo(-55, -30);
+                ctx.lineTo(-20, 50);
+                ctx.lineTo(-35, 50);
+                ctx.lineTo(-45, 25);
+                ctx.lineTo(-65, 25);
+                ctx.lineTo(-75, 50);
+                ctx.closePath();
+                ctx.fill();
+                
+                ctx.beginPath();
+                ctx.moveTo(-55, -5);
+                ctx.lineTo(-38, 30);
+                ctx.lineTo(-72, 30);
+                ctx.closePath();
+                ctx.fillStyle = TEAL;
+                ctx.fill();
+                ctx.restore();
+            }
+            
+            // Draw the "P" - revealed by teal gradient sweep
+            const pProgress = Math.min(Math.max((mainProgress - 0.3) / 0.25, 0), 1);
+            if (pProgress > 0) {
+                const pEase = easeOutCubic(pProgress);
+                ctx.save();
+                ctx.translate(-20 + (1 - pEase) * 30, 0);
+                
+                // Clip region for sweep effect
+                ctx.beginPath();
+                ctx.rect(-90, -40, 70 * pEase, 90);
+                ctx.clip();
+                
+                ctx.fillStyle = NAVY;
+                ctx.beginPath();
+                ctx.roundRect(-15, -30, 30, 80, 5);
+                ctx.fill();
+                
+                ctx.beginPath();
+                ctx.roundRect(-15, -30, 50, 40, [5, 20, 20, 5]);
+                ctx.fill();
+                ctx.closePath();
+                ctx.fill();
+                
+                // Teal accent on P
+                ctx.fillStyle = TEAL;
+                ctx.beginPath();
+                ctx.arc(10, -10, 8, 0, Math.PI * 2);
+                ctx.fill();
+                
+                ctx.restore();
+            }
+            
+            // Draw orbital swoosh - draws itself left to right
+            const swooshProgress = Math.min(Math.max((mainProgress - 0.45) / 0.3, 0), 1);
+            if (swooshProgress > 0) {
+                const swooshEase = easeInOutCubic(swooshProgress);
+                ctx.save();
+                
+                // Draw the orbital path with particles following
+                ctx.beginPath();
+                ctx.moveTo(0, 0);
+                const cp1x = 30, cp1y = -40;
+                const cp2x = 80, cp1y - 10;
+                const endX = 120, endY = -35;
+                
+                // Calculate current end point along curve
+                const t = swooshEase;
+                const curveX = Math.pow(1-t,3)*0 + 3*Math.pow(1-t,2)*t*cp1x + 3*(1-t)*Math.pow(t,2)*cp2x + Math.pow(t,3)*endX;
+                const curveY = Math.pow(1-t,3)*0 + 3*Math.pow(1-t,2)*t*cp1y + 3*(1-t)*Math.pow(t,2)*cp2y + Math.pow(t,3)*endY;
+                
+                ctx.strokeStyle = TEAL;
+                ctx.lineWidth = 3;
+                ctx.lineCap = 'round';
+                ctx.shadowColor = TEAL;
+                ctx.shadowBlur = 15;
+                ctx.beginPath();
+                ctx.moveTo(0, 0);
+                ctx.bezierCurveTo(cp1x, cp1y, cp2x, cp2y, endX, endY);
+                ctx.stroke();
+                
+                // Energy trail following the swoosh
+                if (swooshEase > 0 && swooshEase < 1) {
+                    ctx.beginPath();
+                    ctx.arc(curveX, curveY, 5, 0, Math.PI * 2);
+                    ctx.fillStyle = TEAL_LIGHT;
+                    ctx.shadowColor = TEAL;
+                    ctx.shadowBlur = 25;
+                    ctx.fill();
+                }
+                
+                // Add trailing particles along the curve
+                for (let i = 0; i < 5; i++) {
+                    const trailT = swooshEase - i * 0.08;
+                    if (trailT > 0) {
+                        const tx = Math.pow(1-trailT,3)*0 + 3*Math.pow(1-trailT,2)*trailT*cp1x + 3*(1-trailT)*Math.pow(trailT,2)*cp2x + Math.pow(trailT,3)*endX;
+                        const ty = Math.pow(1-trailT,3)*0 + 3*Math.pow(1-trailT,2)*trailT*cp1y + 3*(1-trailT)*Math.pow(trailT,2)*cp2y + Math.pow(trailT,3)*endY;
+                        ctx.beginPath();
+                        ctx.arc(tx, ty, 3 - i * 0.4, 0, Math.PI * 2);
+                        ctx.fillStyle = `rgba(18, 198, 178, ${0.6 - i * 0.1})`;
+                        ctx.fill();
+                    }
+                }
+                ctx.restore();
+            }
+            
+            // Star appears with gentle sparkle
+            const starProgress = Math.min(Math.max((mainProgress - 0.65) / 0.2, 0), 1);
+            if (starProgress > 0) {
+                const starEase = easeOutCubic(starProgress);
+                ctx.save();
+                const starX = 115, starY = -45;
+                
+                // Soft glow bloom
+                const glowSize = 25 * starEase;
+                const gradient = ctx.createRadialGradient(starX, starY, 0, starX, starY, glowSize);
+                gradient.addColorStop(0, TEAL_GLOW);
+                gradient.addColorStop(1, 'rgba(18, 198, 178, 0)');
+                ctx.beginPath();
+                ctx.arc(starX, starY, glowSize, 0, Math.PI * 2);
+                ctx.fillStyle = gradient;
+                ctx.fill();
+                
+                // Draw the star
+                ctx.fillStyle = TEAL;
+                ctx.shadowColor = TEAL;
+                ctx.shadowBlur = 15 * starEase;
+                ctx.beginPath();
+                ctx.arc(starX, starY, 5 * starEase, 0, Math.PI * 2);
+                ctx.fill();
+                
+                // Gentle sparkle rays
+                if (starEase > 0.5) {
+                    const sparkleProgress = (starEase - 0.5) / 0.5;
+                    for (let i = 0; i < 4; i++) {
+                        const angle = (i * Math.PI / 2);
+                        const rayLength = 8 * sparkleProgress;
+                        ctx.beginPath();
+                        ctx.moveTo(starX + Math.cos(angle) * 6, starY + Math.sin(angle) * 6);
+                        ctx.lineTo(starX + Math.cos(angle) * (6 + rayLength), starY + Math.sin(angle) * (6 + rayLength));
+                        ctx.strokeStyle = `rgba(18, 198, 178, ${sparkleProgress * 0.8})`;
+                        ctx.lineWidth = 1.5;
+                        ctx.stroke();
+                    }
+                }
+                ctx.restore();
+            }
+            
+            // Glass highlight sweeps across
+            const highlightProgress = Math.min(Math.max((mainProgress - 0.75) / 0.15, 0), 1);
+            if (highlightProgress > 0 && highlightProgress < 1) {
+                ctx.save();
+                const hx = -100 + 240 * highlightProgress;
+                const gradient = ctx.createLinearGradient(hx - 20, -50, hx + 20, 50);
+                gradient.addColorStop(0, 'rgba(255, 255, 255, 0)');
+                gradient.addColorStop(0.5, 'rgba(255, 255, 255, 0.15)');
+                gradient.addColorStop(1, 'rgba(255, 255, 255, 0)');
+                ctx.fillStyle = gradient;
+                ctx.fillRect(-100, -50, 240, 100);
+                ctx.restore();
+            }
+            
+            // AstraPort text fades in with letter tracking settling
+            const textProgress = Math.min(Math.max((mainProgress - 0.8) / 0.2, 0), 1);
+            if (textProgress > 0) {
+                const textEase = easeOutCubic(textProgress);
+                ctx.save();
+                const letterSpacing = 8 * (1 - textEase); // Start with wider spacing
+                
+                ctx.font = 'bold 28px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
+                ctx.fillStyle = NAVY;
+                ctx.globalAlpha = textEase;
+                
+                // Draw "AstraPort" with animating letter spacing
+                const text = "AstraPort";
+                let textX = -55;
+                for (let i = 0; i < text.length; i++) {
+                    ctx.fillText(text[i], textX, 65);
+                    textX += ctx.measureText(text[i]).width + letterSpacing / text.length + 1;
+                }
+                ctx.restore();
+            }
+            
+            ctx.restore();
+            
+            // Idle breathing glow and floating after main sequence
+            if (mainSequenceComplete) {
+                const breath = Math.sin(elapsed * 0.002) * 0.025 + 1; // 2.5% brightness variation
+                const floatY = Math.sin(elapsed * 0.0008) * 2;
+                
+                ctx.save();
+                ctx.translate(canvas.width / 2, canvas.height / 2 + floatY);
+                ctx.scale(breath, breath);
+                
+                // Soft pulsing glow on teal elements
+                const glowGradient = ctx.createRadialGradient(115, -45, 0, 115, -45, 30);
+                glowGradient.addColorStop(0, `rgba(18, 198, 178, ${0.2 * breath})`);
+                glowGradient.addColorStop(1, 'rgba(18, 198, 178, 0)');
+                ctx.beginPath();
+                ctx.arc(115, -45, 30, 0, Math.PI * 2);
+                ctx.fillStyle = glowGradient;
+                ctx.fill();
+                ctx.restore();
+            }
+            
+            requestAnimationFrame(drawLogo);
+        }
+        
+        // Start animation
+        requestAnimationFrame(drawLogo);
+    </script>
+</body>
+</html>
