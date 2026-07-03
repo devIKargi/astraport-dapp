@@ -1,5 +1,5 @@
 import { create } from 'zustand';
-import { WalletAccount, Portfolio, RiskScore, AIInsight } from '@/types';
+import { WalletAccount, Portfolio, RiskScore, AIInsight } from '@/src/types';
 
 interface WalletState {
   connected: boolean;

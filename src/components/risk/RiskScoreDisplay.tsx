@@ -1,7 +1,7 @@
 'use client';
 
 import React from 'react';
-import { useDashboardStore } from '@/store';
+import { useDashboardStore } from '@/src/store';
 
 export const RiskScoreDisplay: React.FC = () => {
   const { riskScore } = useDashboardStore();

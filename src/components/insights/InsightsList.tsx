@@ -1,8 +1,8 @@
 'use client';
 
 import React from 'react';
-import { useDashboardStore } from '@/store';
-import { AIInsight } from '@/types';
+import { useDashboardStore } from '@/src/store';
+import { AIInsight } from '@/src/types';
 
 const SeverityBadge: React.FC<{ severity: AIInsight['severity'] }> = ({ severity }) => {
   const colors = {

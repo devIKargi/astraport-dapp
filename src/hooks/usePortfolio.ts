@@ -1,6 +1,6 @@
 import { useCallback, useState } from 'react';
-import PortfolioService from '@/services/portfolio';
-import { Portfolio, RiskScore, AIInsight } from '@/types';
+import PortfolioService from '@/src/services/portfolio';
+import { Portfolio, RiskScore, AIInsight } from '@/src/types';
 
 export const usePortfolioData = (publicKey: string | null) => {
   const [portfolio, setPortfolio] = useState<Portfolio | null>(null);

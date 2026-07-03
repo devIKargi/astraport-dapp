@@ -1,5 +1,5 @@
 import { useCallback } from 'react';
-import { useWalletStore } from '@/store';
+import { useWalletStore } from '@/src/store';
 
 export const useStellarWallet = () => {
   const { connected, account, disconnect, setLoading, setError } = useWalletStore();

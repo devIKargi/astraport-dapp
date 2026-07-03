@@ -1,6 +1,6 @@
 import { useEffect } from 'react';
 import { usePortfolioData, useRiskScore, useInsights } from './usePortfolio';
-import { useWalletStore, useDashboardStore } from '@/store';
+import { useWalletStore, useDashboardStore } from '@/src/store';
 
 /**
  * Custom hook that fetches and syncs all dashboard data

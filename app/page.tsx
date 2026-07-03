@@ -1,14 +1,14 @@
 'use client';
 
 import React from 'react';
-import WalletConnect from '@/components/wallet/WalletConnect';
-import ThemeToggle from '../components/ThemeToggle';
-import AnimatedLogo from '@/components/AnimatedLogo';
-import PortfolioOverview from '@/components/dashboard/PortfolioOverview';
-import PortfolioChart from '@/components/dashboard/PortfolioChart';
-import RiskScoreDisplay from '@/components/risk/RiskScoreDisplay';
-import InsightsList from '@/components/insights/InsightsList';
-import { useWalletStore } from '@/store';
+import WalletConnect from '@/src/components/wallet/WalletConnect';
+import ThemeToggle from '@/components/ThemeToggle';
+import AnimatedLogo from '@/src/components/AnimatedLogo';
+import { PortfolioOverview } from '@/src/components/dashboard/PortfolioOverview';
+import { PortfolioChart } from '@/src/components/dashboard/PortfolioChart';
+import { RiskScoreDisplay } from '@/src/components/risk/RiskScoreDisplay';
+import { InsightsList } from '@/src/components/insights/InsightsList';
+import { useWalletStore } from '@/src/store';
 
 export default function Home() {
   const { connected } = useWalletStore();

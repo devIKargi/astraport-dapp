@@ -21,6 +21,7 @@ const config: Config = {
           500: '#12C6B2', // Your teal brand color
           600: '#0F2747', // Your dark navy brand color
           700: '#0c1d36',
+          900: '#081428',
         },
         brand: {
           navy: '#0F2747',

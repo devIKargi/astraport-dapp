@@ -1,5 +1,5 @@
 import axios from 'axios';
-import { Portfolio, RiskScore, AIInsight } from '@/types';
+import { Portfolio, RiskScore, AIInsight } from '@/src/types';
 
 const API_BASE = process.env.NEXT_PUBLIC_ASTRAPORT_API_URL || 'http://localhost:3001';
 
